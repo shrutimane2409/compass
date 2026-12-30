@@ -107,7 +107,7 @@ Details: [docs/decision-engine.md](docs/decision-engine.md) · [docs/system-desi
   SSE parsing (Vitest). All run in CI on every push.
 - **Retrieval evaluation:** `python -m evals.rag_eval 6 --json-output /tmp/compass-rag-results.json` (after ingestion).
   The suite now contains 24 source-labelled questions spanning courses, costs and scholarships; it reports hit@k and MRR overall and per category using exact source matching.
-  Earlier reported scores (hit@6 = 1.00, MRR = 0.84) were from the old 12-question, substring-matching evaluation; they are not results for this suite. The expanded live run has not yet been measured.
+  Earlier reported scores (hit@6 = 1.00, MRR = 0.84) were from the old 12-question, substring-matching evaluation; they are not results for this suite. The expanded live run has not yet been measured. A manual [retrieval evaluation workflow](.github/workflows/retrieval-eval.yml) can export a provenance-tagged report using a dedicated read-only evaluation corpus and separate API key; see [evaluation setup](docs/evaluation.md).
 - **Golden profiles:** `python -m evals.golden_profiles` checks shortlist invariants against a running API
   (ineligible never above eligible, costs add up, every result sourced and explained, more budget never means fewer options).
 

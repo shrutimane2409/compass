@@ -4,8 +4,12 @@ Usage (from ai/, after ingesting data/sources.txt):  python -m evals.rag_eval [k
 Reports hit@k and MRR (mean reciprocal rank). Exits non-zero if hit@k falls below the threshold.
 """
 import argparse
+import hashlib
 import json
+import os
+import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from urllib.parse import parse_qsl, urlsplit
@@ -56,34 +60,70 @@ def build_report(results: list[dict], k: int) -> dict:
     }
 
 
+def git_revision() -> str | None:
+    if os.getenv("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"]
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def evaluate(cases: list[dict], k: int, find_urls, metadata: dict) -> dict:
+    """An incomplete run is evidence of an evaluation failure, not a quality score."""
+    results = []
+    for case in cases:
+        try:
+            urls = find_urls(case["question"], k)
+        except Exception as ex:
+            return {
+                "status": "incomplete", "k": k, "threshold": THRESHOLD,
+                "case_count": len(cases), "evaluated_count": len(results),
+                "error_type": type(ex).__name__, "metadata": metadata,
+                "results": results,
+            }
+        rank = rank_of(case["expect_urls"], urls)
+        results.append({
+            "question": case["question"], "category": case["category"],
+            "rank": rank, "expected_urls": case["expect_urls"], "retrieved_urls": urls,
+        })
+        print(f"{'HIT ' if rank else 'MISS'} rank={rank or '-':<2} {case['question']}")
+    return {
+        **build_report(results, k), "status": "complete",
+        "case_count": len(cases), "evaluated_count": len(results), "metadata": metadata,
+    }
+
+
 def main(k: int = 6, output: Path | None = None) -> None:
     from app import retrieval
-    from app.embeddings import EmbeddingQuotaExhausted
+    from app.config import get_settings
 
     if k < 1:
         sys.exit("k must be positive")
-    cases = [json.loads(l) for l in Path(__file__).with_name("rag_cases.jsonl").read_text().splitlines() if l.strip()]
+    data = Path(__file__).with_name("rag_cases.jsonl").read_bytes()
+    cases = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
     if not cases:
         sys.exit("No retrieval evaluation cases found")
-    results = []
-    for c in cases:
-        try:
-            urls = [ch.source_url for ch in retrieval.search(c["question"], k=k)]
-        except EmbeddingQuotaExhausted as ex:
-            sys.exit(f"\nStopped: {ex}")
-        r = rank_of(c["expect_urls"], urls)
-        results.append({
-            "question": c["question"], "category": c["category"],
-            "rank": r, "expected_urls": c["expect_urls"], "retrieved_urls": urls,
-        })
-        print(f"{'HIT ' if r else 'MISS'} rank={r or '-':<2} {c['question']}")
-    report = build_report(results, k)
+    metadata = {
+        "dataset_sha256": hashlib.sha256(data).hexdigest(),
+        "git_revision": git_revision(),
+        "embedding_model": get_settings().embedding_model,
+        "started_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    report = evaluate(cases, k, lambda question, count: [
+        chunk.source_url for chunk in retrieval.search(question, k=count)
+    ], metadata)
+    if output is not None:
+        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if report["status"] != "complete":
+        print(f"Stopped after {report['evaluated_count']}/{report['case_count']} cases ({report['error_type']}).")
+        sys.exit(2)
     overall = report["overall"]
     print(f"\nhit@{k} = {overall['hit_rate']:.2f}   MRR = {overall['mrr']:.2f}   ({overall['cases']} cases)")
     for category, values in report["by_category"].items():
         print(f"  {category}: hit@{k}={values['hit_rate']:.2f} MRR={values['mrr']:.2f} ({values['cases']} cases)")
-    if output is not None:
-        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     sys.exit(0 if overall["hit_rate"] >= THRESHOLD else 1)
 
 
