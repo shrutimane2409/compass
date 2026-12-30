@@ -1,5 +1,7 @@
 # Compass
 
+[![CI](https://github.com/shrutimane2409/compass/actions/workflows/ci.yml/badge.svg)](https://github.com/shrutimane2409/compass/actions/workflows/ci.yml)
+
 **An independent study-abroad counsellor for Indian students choosing a master's in Ireland.**
 Compass ranks courses by eligibility, real total cost and fit, explains every result,
 and links every fact to the official page it came from. No commissions, no hidden partner rankings.
@@ -103,8 +105,9 @@ Details: [docs/decision-engine.md](docs/decision-engine.md) · [docs/system-desi
 
 - **Unit tests:** rules engine (xUnit), AI service including an end-to-end agent run with a scripted model (pytest),
   SSE parsing (Vitest). All run in CI on every push.
-- **Retrieval evaluation:** `python -m evals.rag_eval` over 12 real student questions: **hit@6 = 1.00, MRR = 0.84**
-  (the correct official page is in the top 6 results for every question, and usually ranked first).
+- **Retrieval evaluation:** `python -m evals.rag_eval 6 --json-output /tmp/compass-rag-results.json` (after ingestion).
+  The suite now contains 24 source-labelled questions spanning courses, costs and scholarships; it reports hit@k and MRR overall and per category using exact source matching.
+  Earlier reported scores (hit@6 = 1.00, MRR = 0.84) were from the old 12-question, substring-matching evaluation; they are not results for this suite. The expanded live run has not yet been measured.
 - **Golden profiles:** `python -m evals.golden_profiles` checks shortlist invariants against a running API
   (ineligible never above eligible, costs add up, every result sourced and explained, more budget never means fewer options).
 

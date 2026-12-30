@@ -1,12 +1,24 @@
-{"question":"Which modules are core in the University of Galway MSc in AI?","expect_urls":["https://www.universityofgalway.ie/courses/taught-postgraduate-courses/computer-science-artificial-intelligence.html"]}
-{"question":"What streams can I choose in UCD's Negotiated Learning computer science master's?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSE&MAJR=T150"]}
-{"question":"Is there a conversion master's in computer science for non-computing graduates at UCD?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=PROG&MAJR=T195"]}
-{"question":"When is the closing date for non-EU applicants to UCC's Data Science and AI MSc?","expect_urls":["https://www.ucc.ie/en/ckr49/"]}
-{"question":"Does UL's software engineering master's offer a data analytics specialisation?","expect_urls":["https://www.ul.ie/study/postgraduate/software-engineering-msc","https://www.ul.ie/study/postgraduate/software-engineering-msc/programme-content"]}
-{"question":"What topics does the UL MSc in Artificial Intelligence and Machine Learning cover?","expect_urls":["https://www.ul.ie/study/postgraduate/artificial-intelligence-and-machine-learning-msc","https://www.ul.ie/study/postgraduate/artificial-intelligence-and-machine-learning-msc/programme-content"]}
-{"question":"What is the structure of the UCC MSc Computing Science and when is the project?","expect_urls":["https://www.ucc.ie/en/ckr40/"]}
-{"question":"Which TU Dublin course focuses on ethical and trustworthy AI?","expect_urls":["https://www.tudublin.ie/study/postgraduate/courses/human-centered-artificial-intelligence-tu471-full-time/"]}
-{"question":"How much is accommodation per month for UCD students?","expect_urls":["https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/livingcosts/"]}
-{"question":"What are typical monthly living costs for students in Cork?","expect_urls":["https://www.ucc.ie/en/international/studentinfohub/beforeyouarrive/costofliving/"]}
-{"question":"How much do groceries cost per month in Maynooth?","expect_urls":["https://www.maynoothuniversity.ie/international/money-and-budgeting"]}
-{"question":"What does the DCU MSc in Computing data analytics stream include?","expect_urls":["https://www.dcu.ie/courses/postgraduate/school-computing/msc-computing"]}
+{"question":"Which modules are core in the University of Galway MSc in AI?","expect_urls":["https://www.universityofgalway.ie/courses/taught-postgraduate-courses/computer-science-artificial-intelligence.html"],"category":"course"}
+{"question":"What streams can I choose in UCD's Negotiated Learning computer science master's?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSE&MAJR=T150"],"category":"course"}
+{"question":"Is there a conversion master's in computer science for non-computing graduates at UCD?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=PROG&MAJR=T195"],"category":"course"}
+{"question":"When is the closing date for non-EU applicants to UCC's Data Science and AI MSc?","expect_urls":["https://www.ucc.ie/en/ckr49/"],"category":"course"}
+{"question":"Does UL's software engineering master's offer a data analytics specialisation?","expect_urls":["https://www.ul.ie/study/postgraduate/software-engineering-msc","https://www.ul.ie/study/postgraduate/software-engineering-msc/programme-content"],"category":"course"}
+{"question":"What topics does the UL MSc in Artificial Intelligence and Machine Learning cover?","expect_urls":["https://www.ul.ie/study/postgraduate/artificial-intelligence-and-machine-learning-msc","https://www.ul.ie/study/postgraduate/artificial-intelligence-and-machine-learning-msc/programme-content"],"category":"course"}
+{"question":"What is the structure of the UCC MSc Computing Science and when is the project?","expect_urls":["https://www.ucc.ie/en/ckr40/"],"category":"course"}
+{"question":"Which TU Dublin course focuses on ethical and trustworthy AI?","expect_urls":["https://www.tudublin.ie/study/postgraduate/courses/human-centered-artificial-intelligence-tu471-full-time/"],"category":"course"}
+{"question":"How much is accommodation per month for UCD students?","expect_urls":["https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/livingcosts/"],"category":"cost"}
+{"question":"What are typical monthly living costs for students in Cork?","expect_urls":["https://www.ucc.ie/en/international/studentinfohub/beforeyouarrive/costofliving/"],"category":"cost"}
+{"question":"How much do groceries cost per month in Maynooth?","expect_urls":["https://www.maynoothuniversity.ie/international/money-and-budgeting"],"category":"cost"}
+{"question":"What does the DCU MSc in Computing data analytics stream include?","expect_urls":["https://www.dcu.ie/courses/postgraduate/school-computing/msc-computing"],"category":"course"}
+{"question":"Where can I find the course structure for UCD's MSc in Advanced Artificial Intelligence?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSE&MAJR=T413"],"category":"course"}
+{"question":"What does the MSc in Data and Computational Science at UCD cover?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSE&MAJR=T306"],"category":"course"}
+{"question":"Where are the programme details for UCD's MSc Information Systems?","expect_urls":["https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSE&MAJR=W267"],"category":"course"}
+{"question":"Where can I find the UCC MSc Artificial Intelligence for Business Transformation programme information?","expect_urls":["https://www.ucc.ie/en/mscai/"],"category":"course"}
+{"question":"Where can I check the curriculum for UCC's MSc Cybersecurity?","expect_urls":["https://www.ucc.ie/en/msccyb/"],"category":"course"}
+{"question":"What is covered in Galway's MSc Computer Science - Data Analytics course?","expect_urls":["https://www.universityofgalway.ie/courses/taught-postgraduate-courses/msc-in-computer-science-data-analytics.html"],"category":"course"}
+{"question":"Where does Trinity describe the Intelligent Systems AI stream of its Computer Science master's?","expect_urls":["https://www.tcd.ie/scss/courses/postgraduate/computer-science/intelligent-systems-ai/"],"category":"course"}
+{"question":"Where can I check the Government of Ireland International Education Scholarships?","expect_urls":["https://hea.ie/policy/international-education/goi-ies/"],"category":"scholarship"}
+{"question":"Where can I find UCD's Global Excellence Scholarships information?","expect_urls":["https://www.ucd.ie/global/scholarships/globalexcellencescholarships"],"category":"scholarship"}
+{"question":"Where can I read about Trinity's postgraduate Global Excellence scholarships?","expect_urls":["https://www.tcd.ie/study/international/scholarships/postgraduate/gexpg.php"],"category":"scholarship"}
+{"question":"Where does DCU list its international scholarships?","expect_urls":["https://www.dcu.ie/global/international-scholarships"],"category":"scholarship"}
+{"question":"Where can I check scholarships for international postgraduate students at UL?","expect_urls":["https://www.ul.ie/gps/international-student/scholarships-international-students"],"category":"scholarship"}

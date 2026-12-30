@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from evals.rag_eval import canonical_url, rank_of
+from evals.rag_eval import build_report, canonical_url, rank_of
 
 
 class RetrievalEvaluationTests(unittest.TestCase):
@@ -45,3 +45,23 @@ class RetrievalEvaluationTests(unittest.TestCase):
             with self.subTest(question=case["question"]):
                 self.assertTrue(case["expect_urls"])
                 self.assertTrue(all(canonical_url(url) in sources for url in case["expect_urls"]))
+
+    def test_metrics_keep_misses_in_denominator(self):
+        results = [
+            {"category": "course", "rank": 1},
+            {"category": "course", "rank": None},
+            {"category": "cost", "rank": 2},
+        ]
+        report = build_report(results, 6)
+        self.assertEqual(report["overall"]["cases"], 3)
+        self.assertAlmostEqual(report["overall"]["hit_rate"], 2 / 3)
+        self.assertAlmostEqual(report["overall"]["mrr"], 0.5)
+        self.assertEqual(report["by_category"]["course"]["hit_rate"], 0.5)
+        self.assertEqual(report["by_category"]["cost"]["mrr"], 0.5)
+
+    def test_case_questions_unique_and_categories_present(self):
+        root = Path(__file__).resolve().parents[2]
+        cases = [json.loads(line) for line in (root / "ai/evals/rag_cases.jsonl").read_text().splitlines() if line.strip()]
+        self.assertEqual(len(cases), len({case["question"] for case in cases}))
+        self.assertEqual({case["category"] for case in cases}, {"course", "cost", "scholarship"})
+        self.assertGreaterEqual(len(cases), 24)
