@@ -7,28 +7,46 @@ import json
 import sys
 from pathlib import Path
 
-from app import retrieval
-from app.embeddings import EmbeddingQuotaExhausted
+from urllib.parse import parse_qsl, urlsplit
 
 THRESHOLD = 0.8
 
 
-def rank_of(expected: str, urls: list[str]) -> int | None:
-    for i, u in enumerate(urls, start=1):
-        if expected in u:
+def canonical_url(url: str) -> tuple:
+    """Match the official source page, not an arbitrary URL substring."""
+    parts = urlsplit(url)
+    return (
+        parts.scheme.lower(),
+        parts.netloc.lower(),
+        parts.path.rstrip("/") or "/",
+        tuple(sorted(parse_qsl(parts.query, keep_blank_values=True))),
+    )
+
+
+def rank_of(expected: list[str], urls: list[str]) -> int | None:
+    accepted = {canonical_url(url) for url in expected}
+    for i, url in enumerate(urls, start=1):
+        if canonical_url(url) in accepted:
             return i
     return None
 
 
 def main(k: int = 6) -> None:
+    from app import retrieval
+    from app.embeddings import EmbeddingQuotaExhausted
+
+    if k < 1:
+        sys.exit("k must be positive")
     cases = [json.loads(l) for l in Path(__file__).with_name("rag_cases.jsonl").read_text().splitlines() if l.strip()]
+    if not cases:
+        sys.exit("No retrieval evaluation cases found")
     hits, rr = 0, 0.0
     for c in cases:
         try:
             urls = [ch.source_url for ch in retrieval.search(c["question"], k=k)]
         except EmbeddingQuotaExhausted as ex:
             sys.exit(f"\nStopped: {ex}")
-        r = rank_of(c["expect_url"], urls)
+        r = rank_of(c["expect_urls"], urls)
         hits += r is not None
         rr += 1 / r if r else 0
         print(f"{'HIT ' if r else 'MISS'} rank={r or '-':<2} {c['question']}")
