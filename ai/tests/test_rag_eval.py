@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from evals.rag_eval import build_report, canonical_url, rank_of
+from evals.rag_eval import build_report, canonical_url, evaluate, rank_of
 
 
 class RetrievalEvaluationTests(unittest.TestCase):
@@ -65,3 +65,31 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(len(cases), len({case["question"] for case in cases}))
         self.assertEqual({case["category"] for case in cases}, {"course", "cost", "scholarship"})
         self.assertGreaterEqual(len(cases), 24)
+
+    def test_completed_evaluation_includes_provenance(self):
+        cases = [{"question": "fees", "category": "cost", "expect_urls": ["https://example.org/fees"]}]
+        metadata = {"dataset_sha256": "test", "embedding_model": "fixture"}
+        report = evaluate(cases, 6, lambda question, k: ["https://example.org/fees"], metadata)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["overall"]["hit_rate"], 1.0)
+        self.assertEqual(report["metadata"], metadata)
+        self.assertEqual(report["evaluated_count"], 1)
+
+    def test_incomplete_run_never_claims_quality_score(self):
+        cases = [
+            {"question": "first", "category": "course", "expect_urls": ["https://example.org/first"]},
+            {"question": "second", "category": "cost", "expect_urls": ["https://example.org/second"]},
+        ]
+
+        def find_urls(question, k):
+            if question == "second":
+                raise RuntimeError("private connection detail")
+            return ["https://example.org/first"]
+
+        report = evaluate(cases, 6, find_urls, {"dataset_sha256": "fixture"})
+        self.assertEqual(report["status"], "incomplete")
+        self.assertEqual(report["evaluated_count"], 1)
+        self.assertEqual(report["case_count"], 2)
+        self.assertEqual(report["error_type"], "RuntimeError")
+        self.assertNotIn("overall", report)
+        self.assertNotIn("private connection detail", json.dumps(report))
