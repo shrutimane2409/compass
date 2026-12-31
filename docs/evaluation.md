@@ -35,3 +35,15 @@ The workflow is not scheduled and does not run on pull requests. A quota or conn
 failure cannot be mistaken for a passing quality score. No secrets are included in the
 report; it contains the public case questions and retrieved source URLs, so use only a
 public-document evaluation corpus.
+
+## Compare two completed runs offline
+
+From `ai/`, save independently generated baseline and candidate reports, then run:
+
+```bash
+python -m evals.compare_reports baseline.json candidate.json > comparison.json
+python -m unittest discover -s tests -p 'test_compare_reports.py'
+```
+
+The comparison checks the same dataset fingerprint, cutoff, labels and questions, recomputes ranks from returned URLs, and reports paired changes in hit rate, MRR and category metrics. It refuses incomplete reports. Record the corpus snapshot and retrieval configuration separately; identical labels alone do not prove identical indexed documents. No live retrieval scores are implied by passing the offline tool's tests.
+
